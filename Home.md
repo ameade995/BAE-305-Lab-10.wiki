@@ -1,7 +1,7 @@
 # Lab 10 – Python and AI: Surrender your Data to our Future AI Helpers
 
-**Names:** [Your Name], [Group Members]  
-**Date Submitted:** [Month Day, Year]  
+**Andrew Meade** 
+**Date Submitted:** [4/23/25]  
 
 ---
 
@@ -30,6 +30,7 @@ In the third part, we developed a streamlit app using github to combine both of 
 ## Part 1: Station Data Mapping
 
 Goal: Giving the AI our assignment, from the lab report.
+
 Prompt: "This is a section of a coding assignment: In this section, you will use the pandas Python library to access a .csv file downloaded from USGS.
 1. Understand the station database downloaded from USGS.
 a. Download the file named station.csv from the Canvas assignment.
@@ -42,19 +43,29 @@ all sites without repetition.
 3. Use your preferred LLM AI to create a map that pinpoints the location of every station in the
 database"
 
+
 Goal: Giving name of file specifically
+
 Prompt: "csv file is stations.csv please rewrite"
 
+
 Goal: Got an error running folium on anaconda, even after supposedly installing it.
+
 Prompt: "can you do it without folium?"
 
+
 Goal: Wass getting the code in sections, wanted something easier to deal with.
+
 Prompt: "do it all in one code block I can copy please. I have the stations csv file uploaded and pandas library installed. PLease give me something I can paste directly into the notebook on Anaconda cloud and have it create this map for me with stations.csv file data"
 
+
 Goal: Couldn't get it to pull any data from the file, so I gave the excel sheet directly to the AI.
+
 Prompt: "this is the file. please adjust your code to work with these locations"
 
+
 Goal: Was getting warning messages.
+
 Prompt: "do you know what these warnings are? "
 
 
@@ -162,6 +173,7 @@ Figure 1: Code for Part 1
 ## Part 2: Water Quality Analysis
 
 Goal: Giving the AI instructions from lab report again.
+
 Prompt: "here is a second file, and instructions for part 2( pick whichever two characterisitics would be easiest): Part 2 - What's normal
 In this section, you will access a different database containing information on the results of
 various water quality tests. The goal is to work with a large dataset and extract specific, relevant
@@ -178,7 +190,9 @@ measured values and the X-axis represents time.
 3. Ask the LLM AI to modify the code such that you can ask for two characteristics at the same
 time."
 
+
 Goal: Relaying an error message( did not copy the whole thing), fixing other issues.
+
 Prompt: "Error message"
  "also the plot I got did not have labelled axes and the values were plotted in a way that didnt make any sense"
 
@@ -254,33 +268,52 @@ Figure 2: Code for Part 2
 ## Part 3: Streamlit App Development
 
 Goal: Copied lab instructions(not included here to save space)
+
 Prompt: "Copied lab instructions"
 
+
 Goal: Gave the AI the smaller excel file, and since the larger one was too much for it to read, I copied many lines of the data it needed to work with as examples.
+
 Prompt: "this code is made to run with the stations.csv file I gave you and a results file that contains many rows of this:"
 
+
 Goal: First code had several libraries and initializations I didn't want to deal with or learn about.
+
 Prompt: "I need you to try and rewrite it without unnecessary libraries and things that make it harder to run on streamlit"
 
+
 Goal: Copied an Error message
+
 Prompt: "Error message"
+
 
 Goal: Copied another error message
+
 Prompt: "Error message"
 
+
 Goal: Gave it the code from part 2 for inspiration.
+
 Prompt: "okay that worked for results for one of the sheets. I need it to take two file uploads, one of them being narrow results giving the graph you gave me, and also a map for the stations. csv file. This is example code of a python program that will make a map with that file so you can see what I'm talking about: (code from part 2)"
 
+
 Goal: App was only taking one of the files at a time.
+
 Prompt: "I want to be able to upload both files AT THE SAME TIME and get the outputs. I also want to be able to chose what characteristics to look for from the file"
 
+
 Goal: thought I might have an error with the file I had made initializing libraries for the app.
+
 Prompt: "can you also give me the requirements file to pull any libraries I need?"
 
+
 Goal: Having interface issues, got an error message about bash.
+
 Prompt: "still cannot upload two files at the same time, or get any map for the stations.csv file. What does bash mean?"
 
+
 Goal: Copied lab instructions again to jog its memory.
+
 Prompt: "I need the app to do all of this: n this section your goal is to develop a Streamlit app that allows the user to upload both
 databases used in Part 1 and 2, to search for a contaminant in the databases. Once a
 contaminant has been selected you should be able to define the range of values and dates that
@@ -288,29 +321,210 @@ you want to show. After modifying the ranges, update the map showing the locatio
 stations with the contaminant within that range and measured during the time frame. It should
 also show you a trend over time of the contaminant in all the stations shown. The graphing of the characteristics in your app is all wrong. I need to graph multiple characterstics and have legible trendlines and labelled axes"
 
+
 Goal: Map was not working and was instead just blurry dots on a white box.
+
 Prompt: "the map is not working Its just blurry dots on a white box"
 
+
 Goal: Map was still gone. There had been a map earlier.
+
 Prompt: "theres still no map under the dots on the spatial analysis. please return the map you had in earlier versions"
 
+
 Goal: List of ongoing grievances.
+
 Prompt: "1. The characteristic list needs to be in alphabetical order. 2. The trend lines need to be trend lines that go in one direction over time. The trend lines are starting at later points and going backwards to earlier dates, creating a zig-zag trendline. 3. The dots only map for certain characteristics. I want a base map with the dots showing concentration for characteristics like in earlier versions"
 
 After that, I got the app to work. Below is the code for it, which is also contained in this Github Repository with all the files needed for the app. Also included is the URL to go to the streamlit app directly.
+```Python
+import streamlit as st
+import pandas as pd
+import plotly.express as px
+from datetime import datetime
 
+# Set page config
+st.set_page_config(page_title="Water Quality Analyzer", layout="wide")
+
+# App title
+st.title("🌊 Water Quality Dashboard")
+
+# File upload section
+with st.sidebar:
+    st.header("Upload Data")
+    uploaded_files = st.file_uploader(
+        "Upload both Results and Stations CSV files",
+        type=["csv"],
+        accept_multiple_files=True
+    )
+
+# Process uploaded files
+results_df, stations_df = None, None
+if uploaded_files and len(uploaded_files) == 2:
+    for file in uploaded_files:
+        try:
+            df = pd.read_csv(file)
+            if 'CharacteristicName' in df.columns:
+                results_df = df
+            elif 'MonitoringLocationIdentifier' in df.columns:
+                stations_df = df
+        except Exception as e:
+            st.error(f"Error reading {file.name}: {str(e)}")
+
+# Main analysis section
+if results_df is not None and stations_df is not None:
+    # Data processing
+    results_df['ActivityStartDate'] = pd.to_datetime(results_df['ActivityStartDate'])
+    results_df['ResultMeasureValue'] = pd.to_numeric(results_df['ResultMeasureValue'], errors='coerce')
+    
+    # Get unique characteristics in alphabetical order (FIX #1)
+    characteristics = sorted(results_df['CharacteristicName'].unique())
+    
+    # Sidebar controls
+    with st.sidebar:
+        st.header("Analysis Parameters")
+        selected_characteristics = st.multiselect(
+            "Select Characteristics",
+            characteristics,
+            default=characteristics[:1] if len(characteristics) > 0 else []
+        )
+        
+        # Date range selector
+        min_date = results_df['ActivityStartDate'].min().to_pydatetime().date()
+        max_date = results_df['ActivityStartDate'].max().to_pydatetime().date()
+        date_range = st.date_input(
+            "Select Date Range",
+            value=(min_date, max_date),
+            min_value=min_date,
+            max_value=max_date
+        )
+        
+        # Value range slider
+        if selected_characteristics:
+            char_data = results_df[results_df['CharacteristicName'].isin(selected_characteristics)]
+            min_val = float(char_data['ResultMeasureValue'].min())
+            max_val = float(char_data['ResultMeasureValue'].max())
+            value_range = st.slider(
+                "Select Value Range",
+                min_value=min_val,
+                max_value=max_val,
+                value=(min_val, max_val)
+            )
+
+    # Filter data based on selections
+    if selected_characteristics and len(date_range) == 2:
+        filtered_results = results_df[
+            (results_df['CharacteristicName'].isin(selected_characteristics)) &
+            (results_df['ResultMeasureValue'] >= value_range[0]) &
+            (results_df['ResultMeasureValue'] <= value_range[1]) &
+            (results_df['ActivityStartDate'].dt.date >= date_range[0]) &
+            (results_df['ActivityStartDate'].dt.date <= date_range[1])
+        ].sort_values('ActivityStartDate')  # Sort by date (FIX #2)
+        
+        # Merge with station data
+        merged_data = pd.merge(
+            filtered_results,
+            stations_df,
+            on='MonitoringLocationIdentifier',
+            how='left'
+        ).dropna(subset=['LatitudeMeasure', 'LongitudeMeasure'])
+        
+        # Create tabs
+        tab1, tab2 = st.tabs(["📈 Time Series", "🗺️ Station Map"])
+
+        with tab1:
+            # Interactive time series plot with proper sorted dates (FIX #2)
+            st.subheader("Contaminant Trends Over Time")
+            if not filtered_results.empty:
+                fig = px.line(
+                    filtered_results.sort_values('ActivityStartDate'),  # Ensure chronological order
+                    x='ActivityStartDate',
+                    y='ResultMeasureValue',
+                    color='MonitoringLocationIdentifier',
+                    line_group='CharacteristicName',
+                    facet_col='CharacteristicName',
+                    labels={
+                        'ActivityStartDate': 'Date',
+                        'ResultMeasureValue': 'Concentration',
+                        'MonitoringLocationIdentifier': 'Station ID'
+                    },
+                    height=500
+                )
+                fig.update_layout(
+                    legend_title_text='Station ID',
+                    hovermode="x unified"
+                )
+                st.plotly_chart(fig, use_container_width=True)
+            else:
+                st.warning("No data available for the selected filters")
+
+        with tab2:
+            # Enhanced map visualization (FIX #3)
+            st.subheader("Station Measurement Concentrations")
+            if not merged_data.empty:
+                # Create proper scatter map with color-coded concentrations
+                fig = px.scatter_mapbox(
+                    merged_data,
+                    lat='LatitudeMeasure',
+                    lon='LongitudeMeasure',
+                    color='ResultMeasureValue',
+                    size='ResultMeasureValue',
+                    hover_name='MonitoringLocationName',
+                    hover_data={
+                        'CharacteristicName': True,
+                        'ResultMeasureValue': ":.2f",
+                        'ActivityStartDate': "|%b %d, %Y",
+                        'LatitudeMeasure': False,
+                        'LongitudeMeasure': False
+                    },
+                    color_continuous_scale=px.colors.sequential.Viridis,
+                    zoom=7,
+                    height=600
+                )
+                
+                # Set map style and layout
+                fig.update_layout(
+                    mapbox_style="open-street-map",
+                    margin={"r":0,"t":0,"l":0,"b":0},
+                    coloraxis_colorbar={
+                        'title': 'Concentration',
+                        'thickness': 20
+                    }
+                )
+                
+                st.plotly_chart(fig, use_container_width=True)
+                
+                # Show data table
+                st.subheader("Measurement Data")
+                st.dataframe(
+                    merged_data[[
+                        'MonitoringLocationName',
+                        'CharacteristicName', 
+                        'ResultMeasureValue',
+                        'ActivityStartDate'
+                    ]].sort_values('ActivityStartDate', ascending=False),
+                    height=300
+                )
+            else:
+                st.warning("No station location data available for mapping")
+    else:
+        st.warning("Please select both date range and at least one characteristic")
+else:
+    st.info("Please upload both Results and Stations CSV files to begin analysis")
+```
+Figure 3: Code for Part 3
 ---
 
 #### App URL:
 
-
+https://lab10part3.streamlit.app/#measurement-locations
 ---
 
 ## Discussion
 
-This lab helped demonstrate how AI models can assist in generating data-cleaning and visualization tools using Python. The use of LLMs made it faster to generate code and explore different methods for data interaction, but it still required human judgment for debugging, refining logic, and formatting output correctly. Building the Streamlit app also emphasized the importance of code organization and understanding how user inputs can dynamically update data visualizations.
+This lab helped demonstrate how AI models can assist in generating data visualization tools using Python. The use of LLMs made it faster to generate code and explore different methods for data interaction, but it still required human judgment for debugging, refining logic, and formatting output correctly. Building the Streamlit app also emphasized the importance of understanding how to use a few basic libraries and functions to work with the data.
 
-A key takeaway was how effective LLMs are at jumpstarting complex coding tasks—but also how important it is to clearly define goals in prompts. Providing detailed, specific input made the AI’s output much more useful and required fewer corrections.
+A key takeaway was how effective LLMs are at barreling through complex coding tasks—but also how important it is to clearly define goals in prompts and to understand when it's doing something totally wrong. Providing detailed, specific input made the AI’s output much more useful and required fewer corrections.
 
 ---
 
